@@ -66,9 +66,8 @@ void RoomWarpForL72_8049E8F8::init() {
     mMapBox_0x80.f = mBox.f;
 }
 
-// The player's x and y are loaded into f1 and f0 in the original and f0 and
-// f1 here (registers only).
-// FIXME: 99.84 %, regalloc-only; behaviour clean.
+// FIXME: update is 99.83696%: player x/y use f0/f1 instead of f1/f0 at
+// +0x144, +0x14C, +0x158, +0x15C, +0x168 and +0x170 (registers only).
 void RoomWarpForL72_8049E8F8::update() {
     ActorBase_804A5770::update();
     switch (field_0x230) {
