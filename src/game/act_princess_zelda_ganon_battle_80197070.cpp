@@ -312,20 +312,15 @@ void PrincessZeldaGanonBattle_804A2944::fn_8019C500(s32 keepY) {
     }
 }
 
-// Out-of-line copy of TVec2<f32>::set(x, y).
-void fn_8019C4F4(JGeometry::TVec2f* v, f32 x, f32 y) {
-    v->set(x, y);
-}
-
-// FIXME: 99.91 %. Differs: f30/f31 swapped for the atan2 operands after the randFloat offsets;
-// r28/r0 for an s16 angle temp and for a zero store; `offset` below gets a TVec2() ctor call
-// the original doesn't have (fn_8019C4F4 is likely TVec2's (x, y) ctor; needs a shared change).
 void PrincessZeldaGanonBattle_804A2944::fn_80198828() {
     JGeometry::TVec3f pos;
     u16 angle = 0;
     f32 dist;
     s32 dir;
     JGeometry::TVec2f center;
+    s32 i;
+    f32 dx, dy;
+    s16 ang;
     updateHitReaction_801F3D94(1);
     if (mTimers[2] == 0 && (mState == 0x1F || mState == 0x21)) {
         if (checkActorHit_801F2DB4('NULL', 'NULL', NULL) && mLife != 10000) {
@@ -378,7 +373,7 @@ void PrincessZeldaGanonBattle_804A2944::fn_80198828() {
         }
         spawnEmitter_8013CC50(mLayer_0x4, static_cast<JGeometry::TVec3f*>(&field_0x280[0]), 0x4A8, 0, 0, NULL, NULL, true, 1.0f);
         spawnEmitter_8013CC50(mLayer_0x4, static_cast<JGeometry::TVec3f*>(&field_0x280[0]), 0x4A9, 0, 0, NULL, NULL, true, 1.0f);
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             if (isPlayerActive_8023F264(i)) {
                 if (i == 0) {
                     copyVec3_8019CECC(&field_0x2a4[i], getPlayerPos_8023E724(i));
@@ -498,7 +493,7 @@ void PrincessZeldaGanonBattle_804A2944::fn_80198828() {
         pos.y = -10.0f;
         fn_8022FE80(getRepresentativePlayer_8022EA0C(0), getLayer_8015461C(), getSerial_801545E8(), false, false);
         if (openMessage_8038AD24(getRepresentativePlayer_8022EA0C(0), 0x2D8, getSerial_801545E8(), getLayer_8015461C(), pos, 0x4102)) {
-            for (s32 i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 if (isPlayerActive_8023F264(i)) {
                     fn_80230498(i, getPlayerPos_8023E724(i), 0x3F, 0xFF, -0x80, -0x80, true);
                 }
@@ -842,7 +837,7 @@ void PrincessZeldaGanonBattle_804A2944::fn_80198828() {
         }
         mEmitters[9] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x2A4, 0, 0, NULL, NULL, true, 1.0f);
         mEmitters[10] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x2A5, 0, 0, NULL, NULL, true, 1.0f);
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             if (isPlayerActive_8023F264(i) && getLayer_8015461C() == getPlayerLayer_8023DE58(i)) {
                 copyVec3_8019CECC(&field_0x2d4[i], getPlayerPos_8023E724(i));
                 if (isPlayerDead_80236B50(i)) {
@@ -1079,8 +1074,8 @@ void PrincessZeldaGanonBattle_804A2944::fn_80198828() {
         copyVec3_8019CECC(static_cast<JGeometry::TVec3f*>(&field_0x280[2]), static_cast<JGeometry::TVec3f*>(&field_0x280[1]));
         field_0x280[2].x += 128.0f - 256.0f * randFloat_80154744();
         field_0x280[2].y += 96.0f + 16.0f * randFloat_80154744();
-        f32 dx = field_0x280[2].x - mPos.x;
-        f32 dy = field_0x280[2].y - mPos.y;
+        dx = field_0x280[2].x - mPos.x;
+        dy = field_0x280[2].y - mPos.y;
         field_0x274.x = 0.7f * sinShort_801544FC(atan2Short_8015465C(dx, dy));
         field_0x274.y = 0.7f * cosShort_801544E4(atan2Short_8015465C(dx, dy));
         mDir_0x98 = angleToDir_801F681C(atan2Short_8015465C(dx, dy));
@@ -1124,10 +1119,10 @@ void PrincessZeldaGanonBattle_804A2944::fn_80198828() {
             mState = 0x20;
             break;
         }
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             if (isPlayerActive_8023F264(i) && getLayer_8015461C() == getPlayerLayer_8023DE58(i)) {
-                f32 dx = getPlayerPos_8023E724(i)->x - mPos.x;
-                f32 dy = getPlayerPos_8023E724(i)->y - mPos.y;
+                dx = getPlayerPos_8023E724(i)->x - mPos.x;
+                dy = getPlayerPos_8023E724(i)->y - mPos.y;
                 if (sqrtf_80154378(dx * dx + dy * dy) < 24.0f) {
                     angle = atan2Short_8015465C(dx, dy) + 0x8000;
                     dir = angleToDir_801F681C(atan2Short_8015465C(dx, dy));
@@ -1140,11 +1135,12 @@ void PrincessZeldaGanonBattle_804A2944::fn_80198828() {
             }
         }
         if (field_0x280[1].y + 96.0f > mPos.y || mTimers[1] == 1) {
-            s16 ang = (s32)(8192.0f - 16384.0f * randFloat_80154744());
+            s32 rnd = 8192.0f - 16384.0f * randFloat_80154744();
+            ang = rnd;
             mTimers[1] = 10;
             field_0x274.x = 0.7f * sinShort_801544FC(ang);
             field_0x274.y = 0.7f * cosShort_801544E4(ang);
-            mDir_0x98 = angleToDir_801F681C(ang);
+            mDir_0x98 = angleToDir_801F681C(rnd);
         }
         break;
     }
@@ -1190,8 +1186,8 @@ void PrincessZeldaGanonBattle_804A2944::fn_80198828() {
             if (zld != NULL) {
                 JGeometry::TVec3f vel;
                 zeroVec_801546BC(&vel);
-                f32 dx = ganon->getPos_801544DC()->x - zld->getPos_801544DC()->x;
-                f32 dy = ganon->getPos_801544DC()->y - (zld->getPos_801544DC()->y - zld->getPos_801544DC()->z);
+                dx = ganon->getPos_801544DC()->x - zld->getPos_801544DC()->x;
+                dy = ganon->getPos_801544DC()->y - (zld->getPos_801544DC()->y - zld->getPos_801544DC()->z);
                 vel.x = 2.0f * sinShort_801544FC(atan2Short_8015465C(dx, dy));
                 vel.y = 2.0f * cosShort_801544E4(atan2Short_8015465C(dx, dy));
                 zld->setVel_8017EAF8(vel);
@@ -1270,7 +1266,7 @@ void PrincessZeldaGanonBattle_804A2944::fn_80198828() {
         mTimers[2] = 0;
         mTimers[3] = 0;
         startSound_801F0E34(0x400B7, 0);
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             if (mDir_0x98 == lbl_804A288C[i]) {
                 field_0x244 = i;
                 mTimers[0] = 8;
@@ -1510,7 +1506,7 @@ void PrincessZeldaGanonBattle_804A2944::fn_80198828() {
                     field_0x244 = 0;
                     mDir_0x98 = 2;
                     mTimers[1] = 30;
-                    for (s32 i = 0; i < 4; i++) {
+                    for (i = 0; i < 4; i++) {
                         copyVec3_8019CECC(&field_0x2d4[i], &field_0x2a4[i]);
                     }
                     mState = 0x3B;
@@ -1522,7 +1518,7 @@ void PrincessZeldaGanonBattle_804A2944::fn_80198828() {
     case 0x3B: {
         copyVec3_8019CECC(&pos, &field_0x2a4[0]);
         pos.x = field_0x280[0].x - 5.0f;
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             if (isPlayerActive_8023F264(i) && getLayer_8015461C() == getPlayerLayer_8023DE58(i)) {
                 addCalc2_801F71A4(&field_0x2d4[i].x, pos.x, 0.3f, 1.0f);
                 addCalc2_801F71A4(&field_0x2d4[i].y, pos.y, 0.3f, 1.0f);
@@ -1734,8 +1730,7 @@ void PrincessZeldaGanonBattle_804A2944::fn_80198828() {
 
     if (mState == 0x1F || mState == 0x21 || mState == 0x23 || mState == 0x24 || mState == 0x26 || mState == 0x2D) {
         JGeometry::TBox2f box(mBox);
-        JGeometry::TVec2f offset;
-        fn_8019C4F4(&offset, mPos.x, mPos.y);
+        JGeometry::TVec2f offset(mPos.x, mPos.y);
         addVec2_80154558(&box.i, &offset);
         addVec2_80154558(&box.f, &offset);
         fn_80154528(&box, &center);
@@ -1772,8 +1767,6 @@ static inline void takeToken(PrincessZeldaGanonBattle_804A2944* self, ActorBase_
     deleteEmitter(&self->mEmitters[1]);
 }
 
-// FIXME: 99.61 %. Differs only in the second sqrtf (field_0x24c): the original computes it in
-// f31, in place of distSq, ours in f0 plus an fmr.
 void PrincessZeldaGanonBattle_804A2944::fn_80197EB0() {
     switch (mState) {
     case 0x46:
@@ -1798,14 +1791,13 @@ void PrincessZeldaGanonBattle_804A2944::fn_80197EB0() {
             if (actor != NULL) {
                 f32 dx = actor->mPos.x - mPos.x;
                 f32 dy = actor->mPos.y - mPos.y;
-                f32 distSq = dx * dx + dy * dy;
-                if (std::sqrtf(distSq) <= 90.0f) {
+                if (std::sqrtf(dx * dx + dy * dy) <= 90.0f) {
                     field_0x274.z = 0.0f;
                     field_0x274.y = 0.0f;
                     field_0x274.x = 0.0f;
                     mVel_0x3c.zero();
                     field_0x248 = (s16)(JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180())) + 0x8000;
-                    field_0x24c = (s32)std::sqrtf(distSq);
+                    field_0x24c = (s32)std::sqrtf(dx * dx + dy * dy);
                     for (int i = 0; i < 13; i++) {
                         JPABaseEmitter* emitter = mEmitters[i];
                         if (emitter != NULL) {
@@ -1904,9 +1896,8 @@ void PrincessZeldaGanonBattle_804A2944::fn_80197EB0() {
     }
 }
 
-// FIXME: 99.97 %. Differs only in the case 0x4E spawned-actor pointer: r30 in the original,
-// r29 here.
 void PrincessZeldaGanonBattle_804A2944::fn_801979C4() {
+    s32 serial;
     for (int i = 0; i < 13; i++) {
         setEmitterPos_8013CB44(mEmitters[i], &mPos, 0, 4, true);
     }
@@ -1971,7 +1962,7 @@ void PrincessZeldaGanonBattle_804A2944::fn_801979C4() {
             }
         }
         if (field_0x248 == 0x14A) {
-            s32 serial = getActorManager_801F856C()->spawnActor_801F9484('ZLD2', mLayer_0x4, &mPos,
+            serial = getActorManager_801F856C()->spawnActor_801F9484('ZLD2', mLayer_0x4, &mPos,
                                                                          (field_0x94 << 4) | 3, -1, -1);
             if (serial >= 0) {
                 PrincessZeldaGanonBattle_804A2944* actor = static_cast<PrincessZeldaGanonBattle_804A2944*>(
