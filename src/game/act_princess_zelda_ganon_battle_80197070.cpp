@@ -317,7 +317,9 @@ void fn_8019C4F4(JGeometry::TVec2f* v, f32 x, f32 y) {
     v->set(x, y);
 }
 
-// FIXME(shotgun): 99.90 %, missing/extra; behaviour near.
+// FIXME: 99.91 %. Differs: f30/f31 swapped for the atan2 operands after the randFloat offsets;
+// r28/r0 for an s16 angle temp and for a zero store; `offset` below gets a TVec2() ctor call
+// the original doesn't have (fn_8019C4F4 is likely TVec2's (x, y) ctor; needs a shared change).
 void PrincessZeldaGanonBattle_804A2944::fn_80198828() {
     JGeometry::TVec3f pos;
     u16 angle = 0;
@@ -1384,7 +1386,7 @@ void PrincessZeldaGanonBattle_804A2944::fn_80198828() {
             copyVec3_8019CECC(&pos, &field_0x2a4[0]);
             pos.y -= 16.0f;
             s32 idx = field_0x248 & 3;
-            if (field_0x2a4[idx].x != 0.0f || field_0x2a4[idx].y != 0.0f) {
+            if (field_0x2a4[idx].x || field_0x2a4[idx].y) {
                 copyVec3_8019CECC(&pos, &field_0x2a4[idx]);
             }
             s32 serial = spawnActor_80154310('ZLD2', getLayer_8015461C(), &pos,
@@ -1770,7 +1772,8 @@ static inline void takeToken(PrincessZeldaGanonBattle_804A2944* self, ActorBase_
     deleteEmitter(&self->mEmitters[1]);
 }
 
-// FIXME(shotgun): 99.36 %, missing/extra; behaviour clean.
+// FIXME: 99.61 %. Differs only in the second sqrtf (field_0x24c): the original computes it in
+// f31, in place of distSq, ours in f0 plus an fmr.
 void PrincessZeldaGanonBattle_804A2944::fn_80197EB0() {
     switch (mState) {
     case 0x46:
@@ -1778,7 +1781,7 @@ void PrincessZeldaGanonBattle_804A2944::fn_80197EB0() {
         // fall through
     case 0x47: {
         startSound_801F0E34(0x30056, 0);
-        if (field_0x250 == 0 && mVel_0x3c.x == 0.0f && mVel_0x3c.y == 0.0f) {
+        if (field_0x250 == 0 && !mVel_0x3c.x && !mVel_0x3c.y) {
             break;
         }
         if (mEmitters[2] != NULL) {
@@ -1801,7 +1804,7 @@ void PrincessZeldaGanonBattle_804A2944::fn_80197EB0() {
                     field_0x274.y = 0.0f;
                     field_0x274.x = 0.0f;
                     mVel_0x3c.zero();
-                    field_0x248 = (s16)(JMath::atanTable_.atan2_(dx, dy) * 10430.378f) + 0x8000;
+                    field_0x248 = (s16)(JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180())) + 0x8000;
                     field_0x24c = (s32)std::sqrtf(distSq);
                     for (int i = 0; i < 13; i++) {
                         JPABaseEmitter* emitter = mEmitters[i];
@@ -1901,7 +1904,8 @@ void PrincessZeldaGanonBattle_804A2944::fn_80197EB0() {
     }
 }
 
-// FIXME(shotgun): 98.74 %, scheduling+regalloc; behaviour clean.
+// FIXME: 99.97 %. Differs only in the case 0x4E spawned-actor pointer: r30 in the original,
+// r29 here.
 void PrincessZeldaGanonBattle_804A2944::fn_801979C4() {
     for (int i = 0; i < 13; i++) {
         setEmitterPos_8013CB44(mEmitters[i], &mPos, 0, 4, true);
@@ -1923,12 +1927,14 @@ void PrincessZeldaGanonBattle_804A2944::fn_801979C4() {
         break;
     case 0x4C: {
         s16 angle = lbl_804A2880[field_0x94];
-        f32 dx = field_0x280[0].x + 112.0f * JMath::sincosTable_.sinShort(angle);
-        f32 dy = field_0x280[0].y + 112.0f * JMath::sincosTable_.cosShort(angle);
+        f32 dx = field_0x280[0].x;
+        dx += 112.0f * JMath::sincosTable_.sinShort(angle);
+        f32 dy = field_0x280[0].y;
+        dy += 112.0f * JMath::sincosTable_.cosShort(angle);
         dx -= mPos.x;
         dy -= mPos.y - mPos.z;
-        field_0x274.x = 2.0f * JMath::sincosTable_.sinShort((s16)(JMath::atanTable_.atan2_(dx, dy) * 10430.378f));
-        field_0x274.y = 2.0f * JMath::sincosTable_.cosShort((s16)(JMath::atanTable_.atan2_(dx, dy) * 10430.378f));
+        field_0x274.x = 2.0f * JMath::sincosTable_.sinShort((s16)(JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180())));
+        field_0x274.y = 2.0f * JMath::sincosTable_.cosShort((s16)(JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180())));
         if (std::sqrtf(dx * dx + dy * dy) < 2.0f) {
             lbl_8053ABA0 += 1;
             mState = 0x4D;
